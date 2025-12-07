@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LungInsight AI - 폐암 정밀 진단</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <div class="main-container">
+        <aside class="sidebar">
+            <div class="logo">
+                <h2>LungInsight AI</h2>
+                <p>Pathology Analysis</p>
+            </div>
+            <nav>
+                <ul>
+                    <li class="active">AI 진단</li>
+                    <li>히스토리</li>
+                    <li>설정</li>
+                </ul>
+            </nav>
+            <div class="footer-info">
+                <p>Model: U-Net Classifier</p>
+                <p>Ver 1.0.0</p>
+            </div>
+        </aside>
+
+        <main class="content">
+            <header>
+                <h1>폐 조직 병리 이미지 분석</h1>
+                <p>AI 모델을 통해 조직 이미지를 분석하고 폐암 여부를 판독합니다.</p>
+            </header>
+
+            <div class="analysis-panel">
+                <div class="upload-card">
+                    <div class="upload-area" id="dropArea">
+                        <input type="file" id="fileInput" accept="image/*" hidden>
+                        <div class="upload-icon">📁</div>
+                        <h3>이미지 업로드</h3>
+                        <p>파일을 드래그하거나 클릭하여 선택하세요</p>
+                        <p class="sub-text">지원 형식: JPG, PNG, JPEG</p>
+                    </div>
+                    <div class="preview-container" id="previewContainer" style="display: none;">
+                        <img id="imagePreview" src="" alt="Preview">
+                        <button id="removeBtn" class="btn-secondary">다시 선택</button>
+                    </div>
+                    <button id="analyzeBtn" class="btn-primary" disabled>AI 분석 시작</button>
+                </div>
+
+                <div class="result-card" id="resultCard" style="opacity: 0.5; pointer-events: none;">
+                    <div class="status-indicator">분석 대기 중</div>
+                    <h2 id="diagnosisText">결과가 여기에 표시됩니다</h2>
+                    <div class="score-box">
+                        <span>신뢰도(Confidence)</span>
+                        <strong id="scoreText">- %</strong>
+                    </div>
+                    <p id="descText" class="description">이미지를 업로드하고 분석 버튼을 눌러주세요.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const dropArea = document.getElementById('dropArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const imagePreview = document.getElementById('imagePreview');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const resultCard = document.getElementById('resultCard');
+        const removeBtn = document.getElementById('removeBtn');
+
+        // 파일 선택 로직
+        dropArea.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', function (e) {
+            handleFile(this.files[0]);
+        });
+
+        function handleFile(file) {
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    imagePreview.src = e.target.result;
+                    dropArea.style.display = 'none';
+                    previewContainer.style.display = 'flex';
+                    analyzeBtn.disabled = false;
+                    resetResult();
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        removeBtn.addEventListener('click', () => {
+            fileInput.value = '';
+            dropArea.style.display = 'flex';
+            previewContainer.style.display = 'none';
+            analyzeBtn.disabled = true;
+            resetResult();
+        });
+
+        function resetResult() {
+            resultCard.style.opacity = '0.5';
+            document.getElementById('diagnosisText').textContent = '결과가 여기에 표시됩니다';
+            document.getElementById('diagnosisText').style.color = '#333';
+            document.getElementById('scoreText').textContent = '- %';
+            document.getElementById('descText').textContent = '이미지를 업로드하고 분석 버튼을 눌러주세요.';
+            document.querySelector('.status-indicator').textContent = '분석 대기 중';
+            document.querySelector('.status-indicator').style.background = '#ddd';
+        }
+
+        // AI 분석 요청
+        analyzeBtn.addEventListener('click', async () => {
+            const file = fileInput.files[0];
+            if (!file) return;
+
+            // UI 로딩 상태로 변경
+            analyzeBtn.textContent = '분석 중...';
+            analyzeBtn.disabled = true;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+
+                // 결과 표시
+                resultCard.style.opacity = '1';
+                const diagText = document.getElementById('diagnosisText');
+                diagText.textContent = data.diagnosis;
+                diagText.style.color = data.color;
+
+                document.getElementById('scoreText').textContent = data.score;
+                document.getElementById('descText').textContent = data.description;
+
+                const indicator = document.querySelector('.status-indicator');
+                indicator.textContent = '분석 완료';
+                indicator.style.background = data.color;
+                indicator.style.color = '#fff';
+
+            } catch (error) {
+                alert('서버 통신 오류가 발생했습니다.');
+                console.error(error);
+            } finally {
+                analyzeBtn.textContent = 'AI 분석 시작';
+                analyzeBtn.disabled = false;
+            }
+        });
+    </script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>

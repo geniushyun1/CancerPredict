@@ -1,0 +1,223 @@
+:root {
+    --primary: #2c3e50;
+    --secondary: #34495e;
+    --accent: #3498db;
+    --bg-light: #f5f7fa;
+    --white: #ffffff;
+    --text-dark: #2c3e50;
+    --text-light: #7f8c8d;
+    --danger: #e74c3c;
+    --success: #27ae60;
+}
+
+body {
+    font-family: 'Noto Sans KR', sans-serif;
+    margin: 0;
+    background-color: var(--bg-light);
+    color: var(--text-dark);
+}
+
+.main-container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* 사이드바 */
+.sidebar {
+    width: 250px;
+    background-color: var(--primary);
+    color: var(--white);
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+}
+
+.logo h2 {
+    margin: 0;
+    font-size: 1.5rem;
+}
+
+.logo p {
+    font-size: 0.8rem;
+    color: #bdc3c7;
+    margin-top: 5px;
+}
+
+.sidebar nav {
+    margin-top: 50px;
+    flex-grow: 1;
+}
+
+.sidebar ul {
+    list-style: none;
+    padding: 0;
+}
+
+.sidebar li {
+    padding: 15px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+.sidebar li.active {
+    background-color: var(--accent);
+    font-weight: bold;
+}
+
+.sidebar li:hover:not(.active) {
+    background-color: var(--secondary);
+}
+
+.footer-info {
+    font-size: 0.75rem;
+    color: #95a5a6;
+    border-top: 1px solid #34495e;
+    padding-top: 20px;
+}
+
+/* 메인 콘텐츠 */
+.content {
+    flex: 1;
+    padding: 40px 60px;
+}
+
+header {
+    margin-bottom: 40px;
+}
+
+header h1 {
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+
+header p {
+    color: var(--text-light);
+}
+
+.analysis-panel {
+    display: flex;
+    gap: 40px;
+}
+
+.upload-card,
+.result-card {
+    flex: 1;
+    background: var(--white);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+}
+
+/* 업로드 영역 */
+.upload-area {
+    width: 100%;
+    height: 300px;
+    border: 2px dashed #bdc3c7;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.upload-area:hover {
+    border-color: var(--accent);
+    background-color: #ecf0f1;
+}
+
+.upload-icon {
+    font-size: 3rem;
+    margin-bottom: 15px;
+}
+
+.sub-text {
+    font-size: 0.8rem;
+    color: var(--text-light);
+    margin-top: 10px;
+}
+
+.preview-container {
+    width: 100%;
+    height: 300px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+#imagePreview {
+    max-width: 100%;
+    max-height: 250px;
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.btn-primary,
+.btn-secondary {
+    margin-top: 20px;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: 0.3s;
+    width: 100%;
+}
+
+.btn-primary {
+    background-color: var(--accent);
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #2980b9;
+}
+
+.btn-primary:disabled {
+    background-color: #bdc3c7;
+    cursor: not-allowed;
+}
+
+.btn-secondary {
+    background-color: #95a5a6;
+    color: white;
+    margin-top: 10px;
+}
+
+/* 결과 영역 */
+.status-indicator {
+    padding: 5px 15px;
+    border-radius: 20px;
+    background-color: #ddd;
+    font-size: 0.8rem;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.score-box {
+    background-color: var(--bg-light);
+    padding: 15px 30px;
+    border-radius: 10px;
+    margin: 20px 0;
+    text-align: center;
+}
+
+.score-box strong {
+    display: block;
+    font-size: 2rem;
+    color: var(--primary);
+    margin-top: 5px;
+}
+
+.description {
+    text-align: center;
+    color: var(--text-light);
+    line-height: 1.6;
+}
